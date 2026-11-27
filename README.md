@@ -7,7 +7,7 @@
 
 **[→ Lab Overview](https://austin2153.github.io/atlas-lab/)** — live visualization of the lab: network, hosts, address plan, and Kubernetes platform. Built in vanilla HTML/SVG and automatically validated against the live lab by a Python script.
 
-A self-hosted homelab built on a single Proxmox VE node, running a Talos Linux Kubernetes cluster, an OpenBao certificate authority, and a full GitOps platform stack. Built as a hands-on environment for learning and demonstrating enterprise infrastructure patterns at home-lab scale.
+A self-hosted homelab built on a single Proxmox VE node, running a Talos Linux Kubernetes cluster, an OpenBao certificate authority, and a full GitOps platform stack. Built to run the same enterprise infrastructure patterns I use professionally, rebuilt at home.
 
 ---
 
