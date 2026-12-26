@@ -42,7 +42,7 @@ ArgoCD manages everything under `platform/`, but **ArgoCD itself, the Applicatio
 |---|---|---|---|
 | ArgoCD itself | Upstream `install.yaml` (v3.3.7) | `kubectl apply` by hand | No |
 | `argocd-server` LoadBalancer patch | This runbook (Step 2) | `kubectl patch` by hand | No |
-| Repo credential `atlas-lab-repo` | This runbook (Step 3); key at `~/.ssh/argocd-atlas-talos` | `kubectl create secret` by hand | No (not in Git) |
+| Repo credential `atlas-lab-repo` | This runbook (Step 3); deploy key generated during Step 3 | `kubectl create secret` by hand | No (not in Git) |
 | ApplicationSet `platform` | [`platform/appset.yaml`](../platform/appset.yaml) | `kubectl apply` by hand | **No.** Re-apply after every change |
 | Everything under `platform/*/` | This repo | ArgoCD | Yes, within ~3 minutes of a push to `main` |
 
@@ -57,7 +57,7 @@ Use this after a cluster rebuild, or if ArgoCD is ever reinstalled. Steps 1–2 
 ### Prerequisites
 - Talos cluster running (`kubectl get nodes` shows Ready)
 - MetalLB deployed with the `default-pool` covering `192.168.20.50`. On a fresh cluster ArgoCD deploys MetalLB itself, so the LoadBalancer IP stays `<pending>` until the `metallb` app syncs. That's expected.
-- Deploy key private half at `~/.ssh/argocd-atlas-talos` on the Mac
+- A deploy key: the old `argocd-atlas-talos` key was deleted on 2026-12-26, so generate a new one first (end of Step 3)
 
 ---
 
@@ -101,18 +101,17 @@ ArgoCD clones this repo over SSH (`git@github.com:...`). GitHub requires a key f
 ArgoCD matches a `repository` secret to an Application by **exact URL**. If the URL in the secret doesn't match the `repoURL` in the ApplicationSet character for character, ArgoCD tries without credentials and every app fails with an SSH auth error.
 
 ```bash
-# Read-only deploy key "argocd-atlas-talos" on github.com/austin2153/atlas-lab
-# (key title predates the repo rename; the key itself is fine)
+# Read-only deploy key "argocd-atlas-lab" on github.com/austin2153/atlas-lab (generate it first, below)
 kubectl create secret generic atlas-lab-repo -n argocd \
   --from-literal=type=git \
   --from-literal=url=git@github.com:austin2153/atlas-lab.git \
-  --from-file=sshPrivateKey=$HOME/.ssh/argocd-atlas-talos
+  --from-file=sshPrivateKey=$HOME/.ssh/argocd-atlas-lab
 
 # This label is what makes ArgoCD treat the secret as a repo credential
 kubectl label secret atlas-lab-repo -n argocd argocd.argoproj.io/secret-type=repository
 ```
 
-If the deploy key is ever lost, generate a new one and register it on GitHub (read-only):
+Generate the deploy key and register it on GitHub (read-only). Delete the old `argocd-atlas-talos` key under the repo's Settings → Deploy keys:
 ```bash
 ssh-keygen -t ed25519 -N "" -C "argocd@atlas-lab" -f ~/.ssh/argocd-atlas-lab
 gh repo deploy-key add ~/.ssh/argocd-atlas-lab.pub --repo austin2153/atlas-lab --title argocd-atlas-lab
